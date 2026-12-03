@@ -9,7 +9,7 @@ use crate::schema::activity_logs;
 pub struct ActivityLogRepository;
 
 impl ActivityLogRepository {
-    fn find_by_id(
+    fn _find_by_id(
         &self,
         model_id: i32,
         connection: &mut MysqlConnection,

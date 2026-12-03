@@ -46,8 +46,23 @@ impl BaseService for UserService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        let list_model_id = args.targets_id.ok_or(AppError::ValidationError)?;
+        let list_model_id = args
+            .targets_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
         let target_id_model: String = format!("{:?}", list_model_id);
+
+        let result = self
+            .user_repo
+            .find_all(connection)
+            .map_err(|_| AppError::DatabaseError)?;
+
+        if list_model_id.is_empty() {
+            return Err(AppError::ValidationError("Dont list emty".to_string()));
+        }
+        if result.len() <= list_model_id.len() {
+            return Err(AppError::ValidationError("".to_string()));
+        }
+
         let affected_rows = self
             .user_repo
             .delete_more(list_model_id, connection)
@@ -129,7 +144,9 @@ impl BaseService for UserService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        let model_id = args.target_id.ok_or(AppError::ValidationError)?;
+        let model_id = args
+            .target_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
         let user =
             self.user_repo
                 .find_by_id(model_id, connection)
@@ -171,7 +188,9 @@ impl BaseService for UserService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        let model_id = args.target_id.ok_or(AppError::ValidationError)?;
+        let model_id = args
+            .target_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
         let affected_rows = self
             .user_repo
             .delete(model_id, connection)
@@ -209,48 +228,12 @@ impl BaseService for UserService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        if model_input.email.is_none()
-            && model_input.fullname.is_none()
-            && model_input.phone.is_none()
-        {
-            return Err(AppError::ValidationError);
-        }
 
-        // can fix lai Th triet de vi .co van thong qua dc
+        self.validate_update(&model_input)?;
 
-        if let Some(email) = model_input.email.as_ref() {
-            if email.trim().is_empty() || !email.validate_email() {
-                return Err(AppError::ValidationError);
-            }
-        }
-
-        if let Some(phone) = model_input.phone.as_ref() {
-            if phone.trim().is_empty() || phone.chars().any(char::is_whitespace) {
-                return Err(AppError::ValidationError);
-            }
-
-            if !phone.starts_with("0")
-                || phone.len() != 10
-                || !phone.chars().all(|c| c.is_ascii_digit())
-            {
-                return Err(AppError::ValidationError);
-            }
-
-            if !phone.starts_with("0")
-                || phone.len() != 10
-                || !phone.chars().all(|c| c.is_ascii_digit())
-            {
-                return Err(AppError::ValidationError);
-            }
-        }
-
-        if let Some(fullname) = model_input.fullname.as_ref() {
-            if fullname.trim().is_empty() {
-                return Err(AppError::ValidationError);
-            }
-        }
-
-        let model_id = args.target_id.ok_or(AppError::ValidationError)?;
+        let model_id = args
+            .target_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
 
         self.user_repo
             .find_by_id(model_id, connection)
@@ -312,36 +295,8 @@ impl BaseService for UserService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        if model_input.email.trim().is_empty()
-            || model_input.phone.trim().is_empty()
-            || model_input.password.trim().is_empty()
-            || model_input.fullname.trim().is_empty()
-        {
-            return Err(AppError::ValidationError);
-        }
 
-        // can fix lai Th triet de vi .co van thong qua dc
-
-        if !model_input.email.validate_email() {
-            return Err(AppError::ValidationError);
-        }
-
-        if model_input.email.chars().any(char::is_whitespace)
-            || model_input.phone.chars().any(char::is_whitespace)
-        {
-            return Err(AppError::ValidationError);
-        }
-
-        if !model_input.phone.starts_with("0")
-            || model_input.phone.len() != 10
-            || !model_input.phone.chars().all(|c| c.is_ascii_digit())
-        {
-            return Err(AppError::ValidationError);
-        }
-
-        if model_input.password.len() < 6 {
-            return Err(AppError::ValidationError);
-        }
+        self.validate_create(&model_input)?;
 
         match self.user_repo.find_by_email(&model_input.email, connection) {
             Ok(_) => return Err(AppError::UserAlreadyExists),
@@ -408,5 +363,103 @@ impl UserService {
             .split_once('@')
             .map(|(prefix, _)| prefix.to_string())
             .unwrap_or_default()
+    }
+
+    pub fn validate_email(&self, value: &str) -> Result<(), AppError> {
+        let value = value.trim();
+
+        if value.is_empty() || value.chars().any(char::is_whitespace) {
+            return Err(AppError::ValidationError(
+                "Email cannot be empty or contain whitespace".to_string(),
+            ));
+        }
+
+        if !value.validate_email() {
+            return Err(AppError::ValidationError(
+                "Email format is invalid".to_string(),
+            ));
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_phone(&self, value: &str) -> Result<(), AppError> {
+        if value.trim().is_empty()
+            || value.chars().any(char::is_whitespace)
+            || value.len() != 10
+            || !value.starts_with('0')
+            || !value.chars().all(|c| c.is_ascii_digit())
+        {
+            return Err(AppError::ValidationError(
+                "Phone must contain exactly 10 digits and start with 0".to_string(),
+            ));
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_fullname(&self, value: &str) -> Result<(), AppError> {
+        let value = value.trim();
+
+        if value.is_empty() {
+            return Err(AppError::ValidationError(
+                "Full name is required".to_string(),
+            ));
+        }
+
+        if value.chars().count() > 255 {
+            return Err(AppError::ValidationError(
+                "Full name must not exceed 255 characters".to_string(),
+            ));
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_password(&self, value: &str) -> Result<(), AppError> {
+        if value.trim().is_empty() {
+            return Err(AppError::ValidationError(
+                "Password is required".to_string(),
+            ));
+        }
+
+        if value.len() < 6 {
+            return Err(AppError::ValidationError(
+                "Password must contain at least 6 characters".to_string(),
+            ));
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_create(&self, data: &UserCreateArgs) -> Result<(), AppError> {
+        self.validate_email(&data.email)?;
+        self.validate_phone(&data.phone)?;
+        self.validate_fullname(&data.fullname)?;
+        self.validate_password(&data.password)?;
+
+        Ok(())
+    }
+
+    pub fn validate_update(&self, data: &UserUpdateArgs) -> Result<(), AppError> {
+        if data.email.is_none() && data.fullname.is_none() && data.phone.is_none() {
+            return Err(AppError::ValidationError(
+                "At least one field must be provided".to_string(),
+            ));
+        }
+
+        if let Some(email) = data.email.as_deref() {
+            self.validate_email(email)?;
+        }
+
+        if let Some(phone) = data.phone.as_deref() {
+            self.validate_phone(phone)?;
+        }
+
+        if let Some(fullname) = data.fullname.as_deref() {
+            self.validate_fullname(fullname)?;
+        }
+
+        Ok(())
     }
 }

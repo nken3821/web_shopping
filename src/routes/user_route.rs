@@ -175,9 +175,8 @@ pub fn update_user(
         .map_err(|error| error.status())
 }
 
-#[delete("/<id>", format = "json", data = "<data>")]
+#[delete("/", format = "json", data = "<data>")]
 pub fn delete_more_user_by_admin(
-    id: i32,
     user: AdminUser,
     connection: Connection,
     data: Json<DeleteUsersRequest>,
@@ -186,7 +185,6 @@ pub fn delete_more_user_by_admin(
 
     let args = Args {
         actor_id: Some(user.0.user_id),
-        middle_id: Some(id),
         targets_id: Some(data.into_inner().targets_id),
         ..Default::default()
     };

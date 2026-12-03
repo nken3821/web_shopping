@@ -234,7 +234,7 @@ pub fn delete_more_address_by_admin_user(
         .map_err(|error| error.status())
 }
 
-#[get("/addresses")]
+#[get("/")]
 pub fn get_addresses_by_user(
     user: AuthenticatedUser,
     connection: Connection,
@@ -273,7 +273,7 @@ pub fn get_addresses_by_user(
         .map_err(|error| error.status())
 }
 
-#[put("/addresses/<target_id>", format = "json", data = "<data>")]
+#[put("/<target_id>", format = "json", data = "<data>")]
 pub fn update_address_by_user(
     target_id: i32,
     user: AuthenticatedUser,
@@ -322,7 +322,7 @@ pub fn update_address_by_user(
         .map_err(|error| error.status())
 }
 
-#[delete("/addresses/<target_id>")]
+#[delete("/<target_id>")]
 pub fn delete_address_by_user(
     target_id: i32,
     user: AuthenticatedUser,
@@ -345,7 +345,7 @@ pub fn delete_address_by_user(
         .map_err(|error| error.status())
 }
 
-#[post("/addresses", format = "json", data = "<data>")]
+#[post("/", format = "json", data = "<data>")]
 pub fn create_address_by_user(
     data: Json<CreateAddressRequest>,
     user: AuthenticatedUser,
@@ -391,7 +391,7 @@ pub fn create_address_by_user(
         .map_err(|error| error.status())
 }
 
-#[delete("/addresses", format = "json", data = "<data>")]
+#[delete("/", format = "json", data = "<data>")]
 pub fn delete_more_address_by_user(
     user: AuthenticatedUser,
     connection: Connection,

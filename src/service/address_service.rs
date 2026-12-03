@@ -52,24 +52,28 @@ impl BaseService for AddressService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        let list_model_id = args.targets_id.ok_or(AppError::ValidationError)?;
+        let list_model_id = args
+            .targets_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
         let target_id_model: String = format!("{:?}", list_model_id);
-        let user_id = args.middle_id.ok_or(AppError::ValidationError)?;
+        let user_id = args
+            .middle_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
         let result = self
             .address_repo
             .find_all(user_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
 
         if result.user.id != user_id {
-            return Err(AppError::ValidationError);
+            return Err(AppError::ValidationError("User not trust".to_string()));
         }
 
         if list_model_id.is_empty() {
-            return Err(AppError::ValidationError);
+            return Err(AppError::ValidationError("Dont list emty".to_string()));
         }
 
         if result.addresses.len() <= list_model_id.len() {
-            return Err(AppError::ValidationError);
+            return Err(AppError::ValidationError("".to_string()));
         } else {
             for address_id in list_model_id.clone() {
                 let address = self
@@ -80,7 +84,9 @@ impl BaseService for AddressService {
                         _ => AppError::DatabaseError,
                     })?;
                 if address.is_default == true {
-                    return Err(AppError::ValidationError);
+                    return Err(AppError::ValidationError(
+                        "Dont delete default address".to_string(),
+                    ));
                 } else {
                     continue;
                 }
@@ -123,7 +129,9 @@ impl BaseService for AddressService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        let user_id = args.middle_id.ok_or(AppError::ValidationError)?;
+        let user_id = args
+            .middle_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
         let result = self
             .address_repo
             .find_all(user_id, connection)
@@ -173,8 +181,12 @@ impl BaseService for AddressService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        let user_id = args.middle_id.ok_or(AppError::ValidationError)?;
-        let model_id = args.target_id.ok_or(AppError::ValidationError)?;
+        let user_id = args
+            .middle_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
+        let model_id = args
+            .target_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
 
         let address = self
             .address_repo
@@ -224,7 +236,9 @@ impl BaseService for AddressService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        let user_id = args.middle_id.ok_or(AppError::ValidationError)?;
+        let user_id = args
+            .middle_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
         let result = self
             .address_repo
             .find_all(user_id, connection)
@@ -236,7 +250,9 @@ impl BaseService for AddressService {
         if result.addresses.is_empty() {
             return Err(AppError::NotFound);
         } else if result.addresses.len() == 1 {
-            return Err(AppError::ValidationError);
+            return Err(AppError::ValidationError(
+                "Dont delete default address".to_string(),
+            ));
         } else {
             if let Some(address_id) = args.target_id {
                 let result_address = self
@@ -247,10 +263,12 @@ impl BaseService for AddressService {
                         _ => AppError::DatabaseError,
                     })?;
                 if result_address.user_id != user_id {
-                    return Err(AppError::ValidationError);
+                    return Err(AppError::ValidationError("User not trust".to_string()));
                 }
                 if result_address.is_default == true {
-                    return Err(AppError::ValidationError);
+                    return Err(AppError::ValidationError(
+                        "Dont delete default address".to_string(),
+                    ));
                 } else {
                     let affected_rows = self
                         .address_repo
@@ -278,7 +296,7 @@ impl BaseService for AddressService {
                     Ok(())
                 }
             } else {
-                return Err(AppError::ValidationError);
+                return Err(AppError::ValidationError("Address not emty".to_string()));
             }
         }
     }
@@ -294,126 +312,91 @@ impl BaseService for AddressService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        let user_id = args.middle_id.ok_or(AppError::ValidationError)?;
-        let model_id = args.target_id.ok_or(AppError::ValidationError)?;
-        if model_input.receiver_name.is_none()
-            && model_input.phone.is_none()
-            && model_input.province.is_none()
-            && model_input.district.is_none()
-            && model_input.ward.is_none()
-            && model_input.street.is_none()
-            && model_input.is_default.is_none()
-        {
-            return Err(AppError::ValidationError);
-        }
 
-        if let Some(receiver_name) = model_input.receiver_name.as_ref() {
-            if receiver_name.trim().is_empty() {
-                return Err(AppError::ValidationError);
-            }
-        }
+        let user_id = args
+            .middle_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
+        let model_id = args
+            .target_id
+            .ok_or(AppError::ValidationError("".to_string()))?;
 
-        if let Some(phone) = model_input.phone.as_ref() {
-            if phone.trim().is_empty()
-                || phone.chars().any(char::is_whitespace)
-                || phone.len() != 10
-                || !phone.starts_with('0')
-                || !phone.chars().all(|c| c.is_ascii_digit())
-            {
-                return Err(AppError::ValidationError);
-            }
-        }
+        // Validate input
+        self.validate_update(&model_input)?;
 
-        if let Some(province) = model_input.province.as_ref() {
-            if province.trim().is_empty() {
-                return Err(AppError::ValidationError);
-            }
-        }
-
-        if let Some(district) = model_input.district.as_ref() {
-            if district.trim().is_empty() {
-                return Err(AppError::ValidationError);
-            }
-        }
-
-        if let Some(ward) = model_input.ward.as_ref() {
-            if ward.trim().is_empty() {
-                return Err(AppError::ValidationError);
-            }
-        }
-
-        if let Some(street) = model_input.street.as_ref() {
-            if street.trim().is_empty() {
-                return Err(AppError::ValidationError);
-            }
-        }
-
+        // Find address
         let address = self
             .address_repo
             .find_by_id(model_id, connection)
             .map_err(|error| match error {
-                diesel::result::Error::NotFound => AppError::UserNotFound,
+                diesel::result::Error::NotFound => AppError::NotFound,
                 _ => AppError::DatabaseError,
             })?;
 
-        if address.user_id == user_id {
-            if (model_input.is_default) == Some(true) {
-                self.address_repo
-                    .set_false(address.user_id, connection)
-                    .map_err(|_| AppError::DatabaseError)?;
-            }
-
-            let model = UpdateAdress {
-                receiver_name: model_input.receiver_name,
-                phone: model_input.phone,
-                province: model_input.province,
-                district: model_input.district,
-                ward: model_input.ward,
-                street: model_input.street,
-                is_default: model_input.is_default,
-            };
-
-            self.address_repo
-                .update(model_id, model, connection)
-                .map_err(|_| AppError::DatabaseError)?;
-
-            let address = self
-                .address_repo
-                .find_by_id(model_id, connection)
-                .map(|address| AddressInternal {
-                    id: address.id,
-                    receiver_name: address.receiver_name,
-                    phone: address.phone,
-                    province: address.province,
-                    district: address.district,
-                    ward: address.ward,
-                    street: address.street,
-                    is_default: address.is_default,
-                    created_at: address.created_at,
-                    updated_at: address.updated_at,
-                })
-                .map_err(|error| match error {
-                    diesel::result::Error::NotFound => AppError::NotFound,
-                    _ => AppError::DatabaseError,
-                })?;
-
-            let _log = self.log_ser.create(
-                ALogCreateArgs {
-                    actor_id: Some(actor_id),
-                    actor_role: Some(role),
-                    action: Action::UPDATE.as_str().to_string(),
-                    target_type: Some(Model::ADDRESS.as_str().to_string()),
-                    target_id: Some(model_id.to_string()),
-                    description: Some("Update address by id on user".to_string()),
-                    status: Status::SUCCESS.as_str().to_string(),
-                    ip_address: None,
-                },
-                connection,
-            );
-            Ok(address)
-        } else {
-            return Err(AppError::ValidationError);
+        // Check ownership
+        if address.user_id != user_id {
+            return Err(AppError::ValidationError("User not trust".to_string()));
         }
+
+        // Update default address
+        if model_input.is_default == Some(true) {
+            self.address_repo
+                .set_false(address.user_id, connection)
+                .map_err(|_| AppError::DatabaseError)?;
+        }
+
+        // Prepare update model
+        let model = UpdateAdress {
+            receiver_name: model_input.receiver_name,
+            phone: model_input.phone,
+            province: model_input.province,
+            district: model_input.district,
+            ward: model_input.ward,
+            street: model_input.street,
+            is_default: model_input.is_default,
+        };
+
+        // Update address
+        self.address_repo
+            .update(model_id, model, connection)
+            .map_err(|_| AppError::DatabaseError)?;
+
+        // Get updated address
+        let address = self
+            .address_repo
+            .find_by_id(model_id, connection)
+            .map(|address| AddressInternal {
+                id: address.id,
+                receiver_name: address.receiver_name,
+                phone: address.phone,
+                province: address.province,
+                district: address.district,
+                ward: address.ward,
+                street: address.street,
+                is_default: address.is_default,
+                created_at: address.created_at,
+                updated_at: address.updated_at,
+            })
+            .map_err(|error| match error {
+                diesel::result::Error::NotFound => AppError::NotFound,
+                _ => AppError::DatabaseError,
+            })?;
+
+        // Create activity log
+        let _log = self.log_ser.create(
+            ALogCreateArgs {
+                actor_id: Some(actor_id),
+                actor_role: Some(role),
+                action: Action::UPDATE.as_str().to_string(),
+                target_type: Some(Model::ADDRESS.as_str().to_string()),
+                target_id: Some(model_id.to_string()),
+                description: Some("Update address by id on user".to_string()),
+                status: Status::SUCCESS.as_str().to_string(),
+                ip_address: None,
+            },
+            connection,
+        );
+
+        Ok(address)
     }
 
     fn create(
@@ -427,27 +410,8 @@ impl BaseService for AddressService {
             .user_repo
             .get_role(actor_id, connection)
             .map_err(|_| AppError::DatabaseError)?;
-        if model_input.receiver_name.trim().is_empty()
-            || model_input.phone.trim().is_empty()
-            || model_input.province.trim().is_empty()
-            || model_input.ward.trim().is_empty()
-            || model_input.street.trim().is_empty()
-        {
-            return Err(AppError::ValidationError);
-        }
 
-        if model_input.phone.chars().any(char::is_whitespace) {
-            return Err(AppError::ValidationError);
-        }
-
-        let phone = model_input.phone.trim();
-
-        if !phone.starts_with("0")
-            || phone.len() != 10
-            || !phone.chars().all(|c| c.is_ascii_digit())
-        {
-            return Err(AppError::ValidationError);
-        }
+        self.validate_create(&model_input)?;
 
         self.address_repo
             .set_false(model_input.user_id, connection)
@@ -506,5 +470,101 @@ impl AddressService {
             log_ser: ActivityLogService::new(LOG_REPO),
             user_repo: UserRepository,
         }
+    }
+
+    pub fn validate_receiver_name(&self, value: &str) -> Result<(), AppError> {
+        let value = value.trim();
+
+        if value.is_empty() {
+            return Err(AppError::ValidationError(
+                "Receiver name is required".to_string(),
+            ));
+        }
+
+        if value.chars().count() > 255 {
+            return Err(AppError::ValidationError(
+                "Receiver name must not exceed 255 characters".to_string(),
+            ));
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_phone(&self, value: &str) -> Result<(), AppError> {
+        if value.trim().is_empty()
+            || value.chars().any(char::is_whitespace)
+            || value.len() != 10
+            || !value.starts_with('0')
+            || !value.chars().all(|c| c.is_ascii_digit())
+        {
+            return Err(AppError::ValidationError(
+                "Phone number must contain exactly 10 digits and start with 0".to_string(),
+            ));
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_address_field(&self, value: &str, field: &str) -> Result<(), AppError> {
+        if value.trim().is_empty() {
+            return Err(AppError::ValidationError(format!("{} is required", field)));
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_create(&self, data: &AddressCreateArgs) -> Result<(), AppError> {
+        self.validate_receiver_name(&data.receiver_name)?;
+        self.validate_phone(&data.phone)?;
+        self.validate_address_field(&data.province, "Province")?;
+        self.validate_address_field(&data.ward, "Ward")?;
+        self.validate_address_field(&data.street, "Street")?;
+
+        if let Some(district) = data.district.as_deref() {
+            self.validate_address_field(district, "District")?;
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_update(&self, data: &AddressUpdateArgs) -> Result<(), AppError> {
+        if data.receiver_name.is_none()
+            && data.phone.is_none()
+            && data.province.is_none()
+            && data.district.is_none()
+            && data.ward.is_none()
+            && data.street.is_none()
+            && data.is_default.is_none()
+        {
+            return Err(AppError::ValidationError(
+                "At least one field must be provided".to_string(),
+            ));
+        }
+
+        if let Some(value) = data.receiver_name.as_deref() {
+            self.validate_receiver_name(value)?;
+        }
+
+        if let Some(value) = data.phone.as_deref() {
+            self.validate_phone(value)?;
+        }
+
+        if let Some(value) = data.province.as_deref() {
+            self.validate_address_field(value, "Province")?;
+        }
+
+        if let Some(value) = data.district.as_deref() {
+            self.validate_address_field(value, "District")?;
+        }
+
+        if let Some(value) = data.ward.as_deref() {
+            self.validate_address_field(value, "Ward")?;
+        }
+
+        if let Some(value) = data.street.as_deref() {
+            self.validate_address_field(value, "Street")?;
+        }
+
+        Ok(())
     }
 }

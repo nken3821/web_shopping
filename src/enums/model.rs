@@ -1,9 +1,14 @@
 use serde::{Deserialize, Serialize};
 
+use crate::enums::Model::PRODUCTVARIANT;
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Model {
     ADDRESS,
     USER,
+    CATEROGY,
+    PRODUCT,
+    PRODUCTVARIANT,
 }
 
 impl Model {
@@ -11,6 +16,9 @@ impl Model {
         match self {
             Model::ADDRESS => "address",
             Model::USER => "user",
+            Model::CATEROGY => "caterogy",
+            Model::PRODUCT => "product",
+            Model::PRODUCTVARIANT => "product_variant",
         }
     }
 }
@@ -22,6 +30,9 @@ impl TryFrom<&str> for Model {
         match value {
             "address" => Ok(Model::ADDRESS),
             "user" => Ok(Model::USER),
+            "caterogy" => Ok(Model::CATEROGY),
+            "product" => Ok(Model::PRODUCT),
+            "product_variant" => Ok(PRODUCTVARIANT),
             _ => Err(format!("Invalid model: {value}")),
         }
     }

@@ -4,7 +4,7 @@ use rocket::http::Status;
 pub enum AppError {
     UserAlreadyExists,
     UserNotFound,
-    ValidationError,
+    ValidationError(String),
     AuthenticationError,
     DatabaseError,
     PasswordHashError,
@@ -18,7 +18,7 @@ impl AppError {
         match self {
             AppError::UserNotFound => Status::NotFound,
             AppError::UserAlreadyExists => Status::Conflict,
-            AppError::ValidationError => Status::BadRequest,
+            AppError::ValidationError(_error) => Status::BadRequest,
             AppError::AuthenticationError => Status::Unauthorized,
             AppError::DatabaseError => Status::InternalServerError,
             AppError::PasswordHashError => Status::InternalServerError,

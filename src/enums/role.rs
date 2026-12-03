@@ -8,7 +8,7 @@ pub enum UserRole {
 }
 
 impl UserRole {
-    pub fn as_str(&self) -> &'static str {
+    pub fn _as_str(&self) -> &'static str {
         match self {
             UserRole::Admin => "admin",
             UserRole::User => "user",

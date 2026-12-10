@@ -45,6 +45,17 @@ diesel::table! {
 }
 
 diesel::table! {
+    cart_items (id) {
+        id -> Integer,
+        cart_id -> Integer,
+        variant_id -> Integer,
+        quantity -> Integer,
+        created_at -> Datetime,
+        updated_at -> Datetime,
+    }
+}
+
+diesel::table! {
     carts (id) {
         id -> Integer,
         user_id -> Integer,
@@ -142,6 +153,8 @@ diesel::table! {
 }
 
 diesel::joinable!(addresses -> users (user_id));
+diesel::joinable!(cart_items -> carts (cart_id));
+diesel::joinable!(cart_items -> product_variants (variant_id));
 diesel::joinable!(carts -> users (user_id));
 diesel::joinable!(product_images -> product_variants (variant_id));
 diesel::joinable!(product_images -> products (product_id));
@@ -151,6 +164,7 @@ diesel::joinable!(products -> categories (category_id));
 diesel::allow_tables_to_appear_in_same_query!(
     activity_logs,
     addresses,
+    cart_items,
     carts,
     categories,
     product_images,

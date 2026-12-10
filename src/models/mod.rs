@@ -1,5 +1,6 @@
 pub mod activity_log;
 pub mod address;
+pub mod cart;
 pub mod category;
 pub mod product;
 pub mod product_variant;

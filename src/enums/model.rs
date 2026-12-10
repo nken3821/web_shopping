@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::enums::Model::PRODUCTVARIANT;
+use crate::enums::Model::{CART, PRODUCTVARIANT};
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub enum Model {
@@ -9,6 +9,7 @@ pub enum Model {
     CATEROGY,
     PRODUCT,
     PRODUCTVARIANT,
+    CART,
 }
 
 impl Model {
@@ -19,6 +20,7 @@ impl Model {
             Model::CATEROGY => "caterogy",
             Model::PRODUCT => "product",
             Model::PRODUCTVARIANT => "product_variant",
+            Model::CART => "cart",
         }
     }
 }
@@ -33,6 +35,7 @@ impl TryFrom<&str> for Model {
             "caterogy" => Ok(Model::CATEROGY),
             "product" => Ok(Model::PRODUCT),
             "product_variant" => Ok(PRODUCTVARIANT),
+            "cart" => Ok(CART),
             _ => Err(format!("Invalid model: {value}")),
         }
     }

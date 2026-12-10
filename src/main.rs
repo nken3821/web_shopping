@@ -11,11 +11,11 @@ use crate::routes::{
 
 // For user
 use crate::routes::{
-    create_address, create_address_by_user, delete_address, delete_address_by_user,
+    add_product, create_address, create_address_by_user, delete_address, delete_address_by_user,
     delete_more_address_by_admin_user, delete_more_address_by_user, get_address, get_addresses,
-    get_addresses_by_user, get_caterogies, get_caterogy, get_product_by_user,
-    get_product_variant_by_user, get_product_variants_by_user, get_products_by_user,
-    update_address, update_address_by_user,
+    get_addresses_by_user, get_cart, get_caterogies, get_caterogy, get_product_by_user,
+    get_product_variant_by_user, get_product_variants_by_user, get_products_by_user, remove_item,
+    remove_items, update_address, update_address_by_user, update_item,
 };
 
 use crate::routes::get_activities;
@@ -82,6 +82,16 @@ async fn main() {
                 delete_product_variant,
                 get_product_variant,
                 get_product_variants
+            ],
+        )
+        .mount(
+            "/cart",
+            routes![
+                add_product,
+                get_cart,
+                update_item,
+                remove_item,
+                remove_items
             ],
         )
         .mount("/historys", routes![get_activities])

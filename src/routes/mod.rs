@@ -1,6 +1,7 @@
 pub mod activity_log_route;
 pub mod address_route;
 pub mod auth_route;
+pub mod cart_route;
 pub mod caterogy_route;
 pub mod product_route;
 pub mod product_variant_route;
@@ -13,6 +14,7 @@ pub use address_route::{
     get_addresses_by_user, update_address, update_address_by_user,
 };
 pub use auth_route::{login, register};
+pub use cart_route::{add_product, get_cart, remove_item, remove_items, update_item};
 pub use caterogy_route::{
     create_caterogy, delete_caterogy, get_caterogies, get_caterogy, update_caterogy,
 };
@@ -31,8 +33,8 @@ pub use user_route::{
 };
 
 use crate::repository::{
-    ActivityLogRepository, AddressRepository, CategoryRepository, ProductRepository,
-    ProductVariantRepository, UserRepository,
+    ActivityLogRepository, AddressRepository, CartRepository, CategoryRepository,
+    ProductRepository, ProductVariantRepository, UserRepository,
 };
 
 pub const PRODUCT_REPO: ProductRepository = ProductRepository;
@@ -41,3 +43,4 @@ pub const ADDRESS_REPO: AddressRepository = AddressRepository;
 pub const ACTIVITY_REPO: ActivityLogRepository = ActivityLogRepository;
 pub const CATEROGY_REPO: CategoryRepository = CategoryRepository;
 pub const PRODUCT_VARIANT_REPO: ProductVariantRepository = ProductVariantRepository;
+pub const CART_REPO: CartRepository = CartRepository;

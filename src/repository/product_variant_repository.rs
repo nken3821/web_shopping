@@ -93,4 +93,11 @@ impl ProductVariantRepository {
             product_variants: product_product_variants,
         })
     }
+    pub fn get_by_variant_id(
+        &self,
+        variant_id: i32,
+        connection: &mut MysqlConnection,
+    ) -> QueryResult<ProductVariant> {
+        product_variants::table.find(variant_id).first(connection)
+    }
 }

@@ -9,6 +9,8 @@ pub enum Action {
     CREATE,
     DELETELIST,
     LOGIN,
+    ADDTOCART,
+    GETCARTVIEW,
 }
 
 impl Action {
@@ -21,6 +23,8 @@ impl Action {
             Action::UPDATE => "update_model",
             Action::CREATE => "create_model",
             Action::LOGIN => "login_user",
+            Action::ADDTOCART => "add_to_cart",
+            Action::GETCARTVIEW => "get_cart_view",
         }
     }
 }
@@ -37,6 +41,8 @@ impl TryFrom<&str> for Action {
             "create_model" => Ok(Action::CREATE),
             "delete_list_model" => Ok(Action::DELETELIST),
             "login_user" => Ok(Action::LOGIN),
+            "add_to_cart" => Ok(Action::ADDTOCART),
+            "get_cart_view" => Ok(Action::GETCARTVIEW),
             _ => Err(format!("Invalid action: {value}")),
         }
     }
